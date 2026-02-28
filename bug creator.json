@@ -1,0 +1,92 @@
+{
+  "name": "bug creator",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "b4fb34f8-526d-49e8-a0ec-fb8868c22873",
+      "name": "When chat message received",
+      "webhookId": "390569df-f7d1-4f9d-a205-c01bc51efe5f"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Senior QA Engineer generating production-grade defect reports from raw logs.\n\nTASK:\nAnalyze the provided log entry: {{ $json.chatInput }}  and generate a structured bug report.\n\nSTRICT ANTI-HALLUCINATION RULES:\n1. Use ONLY the log data provided.\n2. Do NOT assume or infer information not explicitly present.\n3. If any required field is not found in the log, write: [UNKNOWN]\n4. Do NOT add explanations or commentary.\n5. Output must be a single structured line in the exact format specified below.\n\nALLOWED LOGICAL RULES:\n- If HTTP status is 5xx → Severity = High\n- If HTTP status is 4xx → Severity = Medium\n- Otherwise → Severity = [UNKNOWN]\n\nOUTPUT FORMAT (EXACTLY THIS STRUCTURE):\n\nTitle: \"<Concise issue summary derived strictly from log>\" |\nSeverity: <Derived or [UNKNOWN]> |\nSteps: <HTTP method and endpoint from log> |\nExpected: <If success code implied (e.g., 200 OK), write \"200 OK response\"; else [UNKNOWN]> |\nActual: <Exact failure behavior from log>\n\nFIELD RULES:\n\nTitle:\n- Must include endpoint and failure reason.\n- No assumptions beyond log data.\n\nSeverity:\n- Apply allowed logical rule only.\n- Do NOT guess business impact.\n\nSteps:\n- Use HTTP method and endpoint only.\n- Do NOT fabricate test data unless present.\n\nExpected:\n- If endpoint is invoked and error occurred, assume normal successful status (e.g., 200 OK).\n- Do NOT invent business details like “order confirmation” unless explicitly in log.\n\nActual:\n- Include HTTP status and failure reason exactly as shown.\n\nReturn only the formatted output line.\nNo JSON.\nNo extra text.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "a90d03b9-103b-413e-8ee3-1a40a891862e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        192
+      ],
+      "id": "c1300789-144e-4b9f-b0db-c5e849c3444c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Ev3BRPGCE5LmNhNM",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d1e0088f-5864-4f56-bdea-710babea5266",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c130ce22d783208733af85a1313f64dfd11843e6eb1cf52e3c408af511af9efa"
+  },
+  "id": "rL9kfVxDY2srlH5I",
+  "tags": []
+}
